@@ -3,9 +3,9 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: lexi
-      POSTGRES_PASSWORD: lexi
+      POSTGRES_PASSWORD: ${LEXI_DEV_DB_PASSWORD:?Set LEXI_DEV_DB_PASSWORD before starting Docker Compose}
       POSTGRES_DB: lexi
-    ports: ["5432:5432"]
+    ports: ["127.0.0.1:5432:5432"]
     volumes: [lexi_db:/var/lib/postgresql/data]
 volumes:
   lexi_db:

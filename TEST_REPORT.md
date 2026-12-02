@@ -1,5 +1,11 @@
 # 真实测试记录（2026-12-03）
 
+## GitHub Pages 准备检查（2026-12-03）
+
+公开前检查了 Git 的全部历史：当前仅 1 个提交；遍历提交树，未发现 `.env`、私人 PDF/Word/Excel、上传资料、数据库备份或超过 50 MB 的文件；常见私钥、GitHub/OpenAI/AWS 密钥以及真实 PostgreSQL 连接串模式均无匹配。原始 Docker Compose 中 `lexi` 为示例开发密码，并非本机随机生成的真实数据库密码；当前文件已改为必须由本机环境变量提供，并只绑定回环地址。扫描结果不包含真实密钥内容。
+
+Pages 构建使用 `GITHUB_PAGES_BASE=/lexi-english-learning/` 和 `VITE_STATIC_PREVIEW=true`，生成的 HTML、CSS、JS 与 favicon 均指向仓库子路径。本地 Vite Preview 以该子路径提供资源，Chromium 实际打开后检查：HTTP 200、桌面与 390px 手机页面可见、主题切换有效、`/api` 请求 0、页面脚本异常 0、资源 4xx/5xx 为 0，未暴露虚假的登录入口。截图在被忽略的 `.cache/pages-preview/`。远端 Actions 和公网 URL 仍需发布后复核。
+
 ## 本轮练习修复（2026-12-03）
 
 故障复现：旧 `src/practice.css` 将中文题目限制在 80px 高度且设 `overflow:auto`，长释义 `scrollHeight=127px`、`clientHeight=80px`；旧 `src/Practice.tsx` 在查看答案后对英文输入框设置 `disabled`，并且快捷键只接受输入框或下一题按钮为焦点，所以提示按钮获得焦点后 `Enter` 无效。根因均已定位至布局和事件作用范围，而非数据库。

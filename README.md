@@ -1,5 +1,9 @@
 # LEXI
 
+## GitHub Pages 静态展示
+
+仓库公开后，GitHub Actions 会在每次推送 `main` 时构建并发布 `https://lululuyi-0123.github.io/lexi-english-learning/`。Pages 构建设置 `GITHUB_PAGES_BASE=/lexi-english-learning/` 与 `VITE_STATIC_PREVIEW=true`，只展示项目介绍、功能范围和主题切换。**GitHub Pages 没有 Express、PostgreSQL 或文件存储**，因此线上展示页不提供注册、登录、资料导入、默写、听写或保存记录。完整应用继续按下方步骤在本地运行；前后端源代码和迁移文件仍保留在仓库。Pages 的实际发布状态请以 [TEST_REPORT.md](TEST_REPORT.md) 为准。
+
 个人英语知识积累与训练平台。前端为 React、TypeScript、Vite、Tailwind CSS；后端为 Express、Prisma、PostgreSQL。当前版本可在 Windows 本地运行，上传文件使用私有本地存储。
 
 练习中心现在完整显示通常长度的中文释义，提示后仍可继续输入；在练习区域按 `Enter` 可跳到下一题，已完成题目可用“上一题”回看。回看保留输入、提示与结果，不会重复提交答题记录；“再次练习”会创建新的尝试。自动回归：`node scripts/practice-regression.mjs`。截图和测试账户的临时数据保存在被 Git 忽略的 `.cache/practice-regression/`，脚本结束会清理测试账户。
