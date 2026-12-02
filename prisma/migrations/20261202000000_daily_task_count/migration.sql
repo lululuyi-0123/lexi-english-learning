@@ -1,0 +1,1 @@
+ALTER TABLE "UserSettings" ADD COLUMN "dailyTaskCount" INTEGER NOT NULL DEFAULT 10;

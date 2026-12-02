@@ -1,0 +1,361 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model User {
+ 
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  name String?
+  createdAt DateTime @default(now())
+  settings UserSettings?
+  sessions AuthSession[]
+  items KnowledgeItem[]
+  sources SourceDocument[]
+  collections Collection[]
+  tags Tag[]
+  imports ImportJob[]
+  practices PracticeSession[]
+  attempts AnswerAttempt[]
+  mistakes MistakeRecord[]
+  reviews ReviewSchedule[]
+  templates TestTemplate[]
+  tests TestSession[]
+  goals DailyGoal[]
+  tasks DailyTask[]
+  conversations AIConversation[]
+  aiConfigs AIProviderConfig[]
+  grammarExercises GrammarExercise[]
+  aiUsageLogs AIUsageLog[]
+}
+
+model DictionaryEntry {
+  key String @id
+  word String
+  translation String @db.Text
+  phonetic String? @db.Text
+  partOfSpeech String? @db.Text
+}
+model AuthSession {
+ 
+  id String @id @default(cuid())
+  userId String
+  tokenHash String @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId])
+}
+model UserSettings {
+ 
+  id String @id @default(cuid())
+  userId String @unique
+  dailyMinutes Int @default(30)
+  dailyTaskCount Int @default(10)
+  theme String @default("light")
+  language String @default("zh")
+  accent String @default("en-US")
+  speechRate Float @default(1)
+  autoplay Boolean @default(true)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+}
+model KnowledgeItem {
+ 
+  id String @id @default(cuid())
+  userId String
+  type String
+  english String
+  chinese String
+  phonetic String?
+  partOfSpeech String?
+  explanation String?
+  example String?
+  grammarCategory String?
+  status String @default("New")
+  favorite Boolean @default(false)
+  acceptedAnswers String[] @default([])
+  normalizedKey String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lastStudiedAt DateTime?
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  senses KnowledgeSense[]
+  sources KnowledgeSource[]
+  tags KnowledgeTag[]
+  collections KnowledgeCollection[]
+  attempts AnswerAttempt[]
+  mistakes MistakeRecord[]
+  review ReviewSchedule?
+  questions TestQuestion[]
+  grammarExercises GrammarExercise[]
+  @@index([userId,type])
+  @@index([userId,normalizedKey])
+}
+model KnowledgeSense {
+ 
+  id String @id @default(cuid())
+  itemId String
+  english String
+  chinese String
+  partOfSpeech String?
+  example String?
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+}
+model SourceDocument {
+ 
+  id String @id @default(cuid())
+  userId String
+  name String
+  mimeType String?
+  storageKey String?
+  size Int?
+  extractedText String?
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  links KnowledgeSource[]
+  importJobs ImportJob[]
+  @@index([userId])
+}
+model KnowledgeSource {
+ 
+  id String @id @default(cuid())
+  itemId String
+  sourceId String?
+  label String?
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+  source SourceDocument? @relation(fields:[sourceId],references:[id],onDelete:Cascade)
+  @@unique([itemId,sourceId])
+}
+model Collection {
+ 
+  id String @id @default(cuid())
+  userId String
+  name String
+  description String?
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  items KnowledgeCollection[]
+  @@unique([userId,name])
+}
+model Tag {
+ 
+  id String @id @default(cuid())
+  userId String
+  name String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  items KnowledgeTag[]
+  @@unique([userId,name])
+}
+model KnowledgeTag {
+ 
+  itemId String
+  tagId String
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+  tag Tag @relation(fields:[tagId],references:[id],onDelete:Cascade)
+  @@id([itemId,tagId])
+}
+model KnowledgeCollection {
+ 
+  itemId String
+  collectionId String
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+  collection Collection @relation(fields:[collectionId],references:[id],onDelete:Cascade)
+  @@id([itemId,collectionId])
+}
+model ImportJob {
+ 
+  id String @id @default(cuid())
+  userId String
+  sourceId String?
+  status String @default("pending")
+  candidateJson Json?
+  diagnostics Json?
+  error String?
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  source SourceDocument? @relation(fields:[sourceId],references:[id],onDelete:SetNull)
+}
+model PracticeSession {
+ 
+  id String @id @default(cuid())
+  userId String
+  mode String
+  config Json @default("{}")
+  questionIds String[] @default([])
+  currentIndex Int @default(0)
+  skippedIds String[] @default([])
+  status String @default("active")
+  draft String @default("")
+  activeHints String[] @default([])
+  questionHistory Json @default("{}")
+  activeMs Int @default(0)
+  startedAt DateTime @default(now())
+  endedAt DateTime?
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  attempts AnswerAttempt[]
+}
+model AnswerAttempt {
+ 
+  id String @id @default(cuid())
+  userId String
+  itemId String
+  sessionId String?
+  input String
+  correct Boolean
+  errorType String?
+  hints String[] @default([])
+  revealed Boolean @default(false)
+  skipped Boolean @default(false)
+  recallMs Int?
+  typingMs Int?
+  corrections Int @default(0)
+  correctChars Int @default(0)
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+  session PracticeSession? @relation(fields:[sessionId],references:[id],onDelete:SetNull)
+  @@index([userId,createdAt])
+}
+model MistakeRecord {
+ 
+  id String @id @default(cuid())
+  userId String
+  itemId String
+  active Boolean @default(true)
+  firstAt DateTime @default(now())
+  lastAt DateTime @default(now())
+  count Int @default(1)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+  @@unique([userId,itemId])
+}
+model ReviewSchedule {
+ 
+  id String @id @default(cuid())
+  userId String
+  itemId String @unique
+  dueAt DateTime @default(now())
+  intervalDays Int @default(1)
+  ease Float @default(2.5)
+  repetitions Int @default(0)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+  @@index([userId,dueAt])
+}
+model TestTemplate {
+ 
+  id String @id @default(cuid())
+  userId String
+  name String
+  config Json
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+}
+model TestSession {
+ 
+  id String @id @default(cuid())
+  userId String
+  mode String
+  config Json
+  startedAt DateTime @default(now())
+  endedAt DateTime?
+  score Float?
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  questions TestQuestion[]
+}
+model TestQuestion {
+ 
+  id String @id @default(cuid())
+  testId String
+  itemId String
+  position Int
+  answer String?
+  correct Boolean?
+  test TestSession @relation(fields:[testId],references:[id],onDelete:Cascade)
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+  @@unique([testId,position])
+}
+model DailyGoal {
+ 
+  id String @id @default(cuid())
+  userId String
+  date DateTime
+  minutes Int
+  completedMinutes Int @default(0)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@unique([userId,date])
+}
+model DailyTask {
+ 
+  id String @id @default(cuid())
+  userId String
+  date DateTime
+  kind String
+  itemId String?
+  status String @default("pending")
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId,date])
+}
+model AIConversation {
+ 
+  id String @id @default(cuid())
+  userId String
+  title String @default("新话题")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  messages AIMessage[]
+}
+model AIMessage {
+ 
+  id String @id @default(cuid())
+  conversationId String
+  role String
+  content String
+  quote String?
+  createdAt DateTime @default(now())
+  conversation AIConversation @relation(fields:[conversationId],references:[id],onDelete:Cascade)
+}
+model AIProviderConfig {
+ 
+  id String @id @default(cuid())
+  userId String
+  name String
+  model String
+  baseUrl String
+  enabled Boolean @default(true)
+  dailyLimit Int @default(30)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@unique([userId,name])
+}
+model GrammarExercise {
+  id String @id @default(cuid())
+  userId String
+  itemId String
+  kind String
+  prompt String
+  answer String
+  acceptedAnswers String[] @default([])
+  choices String[] @default([])
+  explanation String?
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  item KnowledgeItem @relation(fields:[itemId],references:[id],onDelete:Cascade)
+  @@index([userId,kind])
+}
+model AIUsageLog {
+  id String @id @default(cuid())
+  userId String
+  provider String
+  purpose String
+  status String
+  reservedTokens Int
+  inputTokens Int @default(0)
+  outputTokens Int @default(0)
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@index([userId,createdAt])
+}

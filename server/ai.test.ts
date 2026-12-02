@@ -1,0 +1,4 @@
+import {afterEach,describe,expect,it,vi} from 'vitest';
+import {aiStatus,providerPlan} from './ai';
+afterEach(()=>vi.unstubAllEnvs());
+describe('AI authorization',()=>{it('does not select unconfigured or unapproved services',()=>{vi.stubEnv('AI_PRIMARY_PROVIDER','qwen');vi.stubEnv('QWEN_API_KEY','local-test-key');vi.stubEnv('QWEN_MODEL','test-model');vi.stubEnv('AI_FALLBACK_PROVIDER','deepseek');vi.stubEnv('DEEPSEEK_API_KEY','local-test-key');vi.stubEnv('DEEPSEEK_MODEL','test-model');vi.stubEnv('AI_FALLBACK_AUTHORIZED','false');expect(providerPlan()).toEqual(['qwen']);vi.stubEnv('AI_FALLBACK_AUTHORIZED','true');expect(providerPlan()).toEqual(['qwen','deepseek'])});it('does not reveal keys in status',()=>{vi.stubEnv('QWEN_API_KEY','private-test-key');expect(JSON.stringify(aiStatus())).not.toContain('private-test-key')})});

@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lexi
+      POSTGRES_PASSWORD: lexi
+      POSTGRES_DB: lexi
+    ports: ["5432:5432"]
+    volumes: [lexi_db:/var/lib/postgresql/data]
+volumes:
+  lexi_db:
