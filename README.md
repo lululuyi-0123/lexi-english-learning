@@ -1,14 +1,18 @@
 # LEXI
 
+## 在线完整网站
+
+[打开 LEXI（Render）](https://lexi-english-learning.onrender.com/) · 前端、Express API、Neon PostgreSQL、英汉词典和私有对象存储已经部署。2026-12-03 使用独立测试账户在公网完成注册、PDF 导入与确认、中文默写、英文听写、练习进度恢复、AI 非模态分屏及退出重登。Render Free 空闲后会休眠，首次打开可能较慢。真实 AI 模型仍关闭，未配置付费 API。公网测试没有迁移本机私人资料。
+
 ## GitHub Pages 静态展示
 
 仓库公开后，GitHub Actions 会在每次推送 `main` 时构建并发布 `https://lululuyi-0123.github.io/lexi-english-learning/`。Pages 构建设置 `GITHUB_PAGES_BASE=/lexi-english-learning/` 与 `VITE_STATIC_PREVIEW=true`，只展示项目介绍、功能范围和主题切换。**GitHub Pages 没有 Express、PostgreSQL 或文件存储**，因此线上展示页不提供注册、登录、资料导入、默写、听写或保存记录。完整应用继续按下方步骤在本地运行；前后端源代码和迁移文件仍保留在仓库。Pages 的实际发布状态请以 [TEST_REPORT.md](TEST_REPORT.md) 为准。
 
-个人英语知识积累与训练平台。前端为 React、TypeScript、Vite、Tailwind CSS；后端为 Express、Prisma、PostgreSQL。当前版本可在 Windows 本地运行，上传文件使用私有本地存储。
+个人英语知识积累与训练平台。前端为 React、TypeScript、Vite、Tailwind CSS；后端为 Express、Prisma、PostgreSQL。本地开发使用私有本地文件存储，公网版本使用 Neon 私有对象存储。
 
 练习中心现在完整显示通常长度的中文释义，提示后仍可继续输入；在练习区域按 `Enter` 可跳到下一题，已完成题目可用“上一题”回看。回看保留输入、提示与结果，不会重复提交答题记录；“再次练习”会创建新的尝试。自动回归：`node scripts/practice-regression.mjs`。截图和测试账户的临时数据保存在被 Git 忽略的 `.cache/practice-regression/`，脚本结束会清理测试账户。
 
-生产环境可由同一个 Express 服务提供构建后的前端与 `/api`，因此浏览器访问同一域名。`render.yaml` 是 Render Free 的部署模板，要求另行配置云端 PostgreSQL 和私有 S3 兼容对象存储；未配置时不要声称已经上线。详情参见 [DEPLOYMENT.md](DEPLOYMENT.md)。
+生产环境由同一个 Express 服务提供构建后的前端与 `/api`。Render Free 服务连接 Neon Free PostgreSQL 和私有 S3 兼容对象存储；`main` 分支推送会触发自动部署。详情参见 [DEPLOYMENT.md](DEPLOYMENT.md)。
 
 ## 在本机启动
 
@@ -50,6 +54,6 @@ PDF 会逐页提取文字；有文字层的双栏编号词表按表格坐标保�
 
 ## 数据与部署
 
-`.env`、`uploads/`、`.cache/` 和构建目录均在 `.gitignore`。原始文件经鉴权路由下载；`StorageAdapter` 目前仅有本地实现，OSS/COS 需要以后实现与测试。个人数据可以在设置页导出 JSON；数据库与原始文件的完整备份请按 [DEPLOYMENT.md](DEPLOYMENT.md) 操作。
+`.env`、`uploads/`、`.cache/` 和构建目录均在 `.gitignore`。原始文件经鉴权路由下载；`StorageAdapter` 包含本地和 S3 兼容实现，公网的 Neon 私有桶已用 PDF 上传和鉴权下载验证。OSS/COS 仍需单独联调。个人数据可以在设置页导出 JSON；数据库与原始文件的完整备份请按 [DEPLOYMENT.md](DEPLOYMENT.md) 操作。
 
 功能与限制见 [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)，待办见 [TASKS.md](TASKS.md)，实际测试记录见 [TEST_REPORT.md](TEST_REPORT.md)。

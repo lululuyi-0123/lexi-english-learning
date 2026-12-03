@@ -3,6 +3,7 @@ services:
     name: lexi-english-learning
     runtime: node
     plan: free
+    region: ohio
     autoDeployTrigger: commit
     buildCommand: npm ci --include=dev && npm run db:generate && npm run build
     startCommand: npx prisma migrate deploy && node scripts/install-dictionary.mjs && npm start
@@ -27,7 +28,7 @@ services:
       - key: S3_SECRET_ACCESS_KEY
         sync: false
       - key: S3_FORCE_PATH_STYLE
-        value: 'false'
+        value: 'true'
       - key: AI_LIVE_ENABLED
         value: 'false'
       - key: AI_DAILY_REQUEST_LIMIT

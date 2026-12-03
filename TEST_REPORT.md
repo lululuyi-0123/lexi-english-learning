@@ -1,8 +1,16 @@
 # 真实测试记录（2026-12-03）
 
+## Render 公网端到端验收（2026-12-03）
+
+- Render Web Service 选择 `main`、Node、Ohio、Free（$0/月），构建通过，Prisma 迁移、ECDICT 初始化和启动成功；Render 显示 Live，公网 [`/api/health`](https://lexi-english-learning.onrender.com/api/health) 返回 200。Render Billing 部署前显示 Hobby、无银行卡、无待付费用。Neon Free PostgreSQL 和 `lexi-uploads` 私有桶已连接。
+- Playwright 驱动真实 Chromium 打开 [公网完整网站](https://lexi-english-learning.onrender.com/)，通过网页注册独立测试账户、从网页上传一页合成英文 PDF、展开原始解析文本并检查预览。文件含 `artisan`、`accomplish`、`meticulous`、`take into account`；预览生成 4 条，前三个英文词及本地词典中文释义正确。人工将 `artisan` 释义改成“工匠”，确认保存后 PostgreSQL 知识库为 4 条，来源为该 PDF；鉴权下载原文件成功且字节数与上传文件一致。
+- 浏览器测试中文默写：错答不揭示答案，点击首字母提示后输入正确英文自动进入下一题；输入草稿后跳到知识库再返回、刷新后均恢复。AI 侧栏与主页面并列显示（1440px 视口左侧 780px，右侧 400px，无模态遮罩）。听写页只显示播放按钮、不显示英文原文，播放控件可点击，输入正确英文后数据库会话统计增加一次正确记录；主动查看答案才显示英文。
+- 退出并重新登录后，知识库仍有相同 4 条知识，未完成的英文听写会话可从 `2 / 4` 继续。浏览器页面脚本异常及非预期 5xx 均为 0；未登录首页对 `/api/me` 的 401 是预期认证检查。截图及不含私人资料的测试结果位于 Git 忽略的 `.cache/cloud-e2e/`。测试使用合成 PDF，不含本机私人词表。
+- 尚未验证实体设备真实发声/英美音色、Render 服务重启后原文件读回、云端第二账户隔离、不同中国大陆网络访问、云端备份恢复和真实 AI 模型。AI 调用保持关闭，未产生模型费用。本机 `npm run build`、`npm test` 9/9、`npx prisma validate` 通过。
+
 ## GitHub Pages 准备检查（2026-12-03）
 
-公开前检查了 Git 的全部历史：当前仅 1 个提交；遍历提交树，未发现 `.env`、私人 PDF/Word/Excel、上传资料、数据库备份或超过 50 MB 的文件；常见私钥、GitHub/OpenAI/AWS 密钥以及真实 PostgreSQL 连接串模式均无匹配。原始 Docker Compose 中 `lexi` 为示例开发密码，并非本机随机生成的真实数据库密码；当前文件已改为必须由本机环境变量提供，并只绑定回环地址。扫描结果不包含真实密钥内容。
+公开前检查了 Git 的全部历史：当时仅 1 个提交（目前本地为 2 个提交）；遍历提交树，未发现 `.env`、私人 PDF/Word/Excel、上传资料、数据库备份或超过 50 MB 的文件；常见私钥、GitHub/OpenAI/AWS 密钥以及真实 PostgreSQL 连接串模式均无匹配。原始 Docker Compose 中 `lexi` 为示例开发密码，并非本机随机生成的真实数据库密码；当前文件已改为必须由本机环境变量提供，并只绑定回环地址。扫描结果不包含真实密钥内容。
 
 Pages 构建使用 `GITHUB_PAGES_BASE=/lexi-english-learning/` 和 `VITE_STATIC_PREVIEW=true`，生成的 HTML、CSS、JS 与 favicon 均指向仓库子路径。本地 Vite Preview 以该子路径提供资源，Chromium 实际打开后检查：HTTP 200、桌面与 390px 手机页面可见、主题切换有效、`/api` 请求 0、页面脚本异常 0、资源 4xx/5xx 为 0，未暴露虚假的登录入口。截图在被忽略的 `.cache/pages-preview/`。远端 Actions 和公网 URL 仍需发布后复核。
 
@@ -12,7 +20,7 @@ Pages 构建使用 `GITHUB_PAGES_BASE=/lexi-english-learning/` 和 `VITE_STATIC_
 
 修复后，独立测试账户通过浏览器注册并创建练习内容。Chromium 自动化验证长释义 169 字符完整可见、无内部滚动；输入一半、点击提示、继续输入；多种提示后按 `Enter`；查看答案后仍可输入与 `Enter`；回看上一题保留输入及提示，单纯回看不新增答题记录；主动“再次练习”新增答题尝试；AI 聊天输入框 `Enter` 不跳过左侧题目；离开页面及刷新后从第 5 题恢复。1366×768、1440×900、1920×1080、390×844 视口测试通过，没有页面错误；常规桌面题目不需纵向滚动。截图和机器可读结果位于被 Git 忽略的 `.cache/practice-regression/`。测试使用合成知识，不含用户私人学习内容。
 
-同一回归脚本还在 `http://localhost:3002` 的生产同源构建上通过；`/api/health` 完成真实 PostgreSQL 查询。`npm test` 9/9、`node scripts/e2e-api.mjs` 16 组、`node scripts/e2e-import.mjs` 12 组、`npm run build`、`npx prisma validate` 均通过。云端部署、真实 S3 存储和公网端到端流程尚未验证，不能视为通过。
+同一回归脚本还在 `http://localhost:3002` 的生产同源构建上通过；`/api/health` 完成真实 PostgreSQL 查询。`npm test` 9/9、`node scripts/e2e-api.mjs` 16 组、`node scripts/e2e-import.mjs` 12 组、`npm run build`、`npx prisma validate` 均通过。上述记录是公网部署前的本地结果；公网验收见本文件首节。
 
 ## 练习布局、AI 分屏与 400 题验收（2026-12-03）
 
@@ -74,4 +82,4 @@ API 场景包括：双用户注册/登录/退出和持久化、四类知识、�
 - 浏览器 SpeechSynthesis 控件可触发，但自动化不能证明设备实际发声、英美音色质量或各速度的听感。
 - PPTX、JPG 尚需文件样例回归；XLSX、TXT 已通过自动生成的真实文件样例。复杂扫描表格、罕见 PDF 编码和跨栏多行词组仍需更多真实资料验证。
 - 尚未在手机实体设备、平板、Safari、Firefox 做全站回归；390px 测试只覆盖 AI 与测试页。
-- 未做云端部署、OSS/COS 联调和数据库/文件恢复演练。
+- Render + Neon 已完成公网核心验收；OSS/COS 联调和数据库/文件恢复演练未做。

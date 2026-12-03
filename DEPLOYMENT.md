@@ -4,13 +4,15 @@
 
 `.github/workflows/pages.yml` 在 `main` 推送时运行 `npm ci` 和 `npm run build`，将 `dist/` 发布到 GitHub Pages。构建环境设置仓库子路径和静态展示标记，避免资源路径错误或无后端时显示无法使用的登录入口。此页面只是项目介绍；注册、资料导入、练习、学习记录等功能仍需要 Express、PostgreSQL、词典和持久文件存储。GitHub Pages 不提供这些服务。以后如果部署完整应用，使用独立的全栈部署，不要把 Pages 链接当作可用学习网站。
 
-当前交付是本地开发版本，尚无经验证的公网网址。生产部署前准备 HTTPS、Node.js、PostgreSQL、私有对象存储与备份位置；如在中国大陆公开提供服务，先核实适用的备案和数据合规要求。不要把本地私人数据库上传到第三方云服务；初次上线使用空数据库与独立测试账户。
+完整网站已在 [Render](https://lexi-english-learning.onrender.com/) 上线。它使用 Render 提供的 HTTPS 域名；如将来在中国大陆正式公开提供服务，应核实适用的备案和数据合规要求。本地私人数据库和资料没有迁移，云端从空数据库及独立测试账户开始。
 
-## 免费部署候选（尚未执行）
+## Render + Neon 免费部署
 
-`render.yaml` 在 Render Free 上构建前后端并由 Express 同源提供页面和 API；生产环境设置 `DATABASE_URL`、`SESSION_SECRET`、`STORAGE_DRIVER=s3`、`S3_BUCKET`、`S3_REGION`、`S3_ENDPOINT`、`S3_ACCESS_KEY_ID`、`S3_SECRET_ACCESS_KEY`。云端 PostgreSQL 可选 Neon Free；文件桶需私有 S3 兼容服务。部署后执行 Prisma 迁移、初始化 ECDICT，再检查 `/api/health`。先在平台核对账户额度和付费开关，不授权自动升级。Render Free 会休眠、文件系统非持久；因此原始上传文件必须放对象存储，数据库不能用会过期的临时实例。免费服务的中国大陆可达性尚未实际验证。
+Render Web Service 使用 `main`、Node、Ohio、Free（$0/月）。构建命令：`npm ci --include=dev && npm run db:generate && npm run build`；启动命令：`npx prisma migrate deploy && node scripts/install-dictionary.mjs && npm start`；健康检查 `/api/health`。Express 同源提供前端与 API。Neon Free 项目提供 PostgreSQL 和私有 `lexi-uploads` 对象存储桶。生产环境使用 `DATABASE_URL`（Neon 直连 URL）、`SESSION_SECRET`、`STORAGE_DRIVER=s3`、`S3_BUCKET=lexi-uploads`、`S3_REGION=us-east-2`、`S3_ENDPOINT`、`S3_ACCESS_KEY_ID`、`S3_SECRET_ACCESS_KEY`、`S3_FORCE_PATH_STYLE=true`。真实值只保存在 Render 私有环境变量，不进 Git、前端或 `.env.example`。
 
-代码推送后，Render 的 GitHub 连接可配置自动部署。若没有云平台账户或私有仓库访问授权，模板不能自动创建公网服务。上线后用两个临时账户完成注册、导入、练习、隔离、登出重登及重启测试，再公开访问链接。
+首次部署已完成 Prisma 迁移、ECDICT 初始化，`/api/health` 返回 200。公网浏览器完成注册、合成 PDF 上传与解析、知识入库、默写与听写、退出重登和进度恢复；原始文件经鉴权路由从私有桶读回。Render Billing 部署前显示 Hobby、无银行卡、无待付费用；实例保持 Free，不授权自动升级。Render Free 空闲后会休眠，文件系统非持久，因此原始上传文件放 Neon 私有桶；数据库未采用 30 天到期的 Render Free PostgreSQL。尚未演练实例重启后的文件读取、数据库备份恢复或中国大陆不同网络可达性。
+
+Render 的 Auto-Deploy 设置为 On Commit；向 GitHub `main` 推送会触发新部署。部署状态以 Render Dashboard 为准，部署完成后访问 `/api/health` 并抽查注册、资料导入和练习。当前公网 E2E 使用独立合成测试账户，第二账户隔离与服务重启后的持久性尚未在云端复核。切勿将本地私人数据库直接导入 Neon。
 
 ## 建议路径
 
